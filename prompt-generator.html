@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ブログ プロンプトジェネレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#1a1a1a;
+  --gray-dark:#5f5f5f;
+  --gray-mid:#b4b2a9;
+  --gray-light:#e5e5e5;
+  --gray-pale:#f8f8f8;
+  --white:#ffffff;
+  --blue:#3d4f5c;
+  --blue-light:#eef1f3;
+  --terra:#b85c4d;
+  --terra-light:#faedeb;
+  --bg:#f5f3ef;
+  --font:'Noto Sans JP',sans-serif;
+  --serif:'DM Serif Display',serif;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--black);font-family:var(--font);line-height:1.7}
+button{font-family:var(--font);cursor:pointer}
+input,textarea,select{font-family:var(--font)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--gray-light);border-radius:2px}
+
+/* ===== HEADER ===== */
+.header{background:var(--white);border-bottom:0.5px solid var(--gray-light);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{font-family:var(--serif);font-size:20px;color:var(--black);letter-spacing:-0.3px}
+.brand-badge{background:var(--blue);color:var(--white);font-size:10px;font-weight:500;padding:3px 9px;border-radius:3px;letter-spacing:0.5px}
+.header-right{font-size:12px;color:var(--gray-dark)}
+
+/* ===== LAYOUT ===== */
+.container{max-width:900px;margin:0 auto;padding:36px 24px 80px}
+
+/* ===== INTRO ===== */
+.intro{margin-bottom:36px}
+.intro-title{font-size:24px;font-weight:500;color:var(--black);margin-bottom:8px;letter-spacing:-0.3px}
+.intro-desc{font-size:14px;color:var(--gray-dark);line-height:1.8}
+
+/* ===== HOW TO ===== */
+.how-to{background:var(--white);border:0.5px solid var(--gray-light);border-radius:10px;padding:18px 22px;margin-bottom:32px}
+.how-to-title{font-size:11px;font-weight:500;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{display:flex;align-items:flex-start;gap:8px}
+.step-num{background:var(--blue);color:var(--white);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:1px}
+.step-text{font-size:12px;color:var(--gray-dark);line-height:1.5}
+.step-text strong{color:var(--black);font-weight:500}
+
+/* ===== GUIDE SECTION ===== */
+.guide-wrap{margin-bottom:32px}
+.guide-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--white);border:0.5px solid var(--gray-light);border-radius:10px;font-size:13px;font-weight:500;color:var(--black);transition:all .15s}
+.guide-toggle:hover{border-color:var(--blue)}
+.guide-toggle.open{border-radius:10px 10px 0 0;border-bottom-color:transparent}
+.guide-toggle-left{display:flex;align-items:center;gap:10px}
+.guide-toggle-icon{background:var(--blue);color:var(--white);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.guide-toggle-arrow{font-size:12px;color:var(--gray-dark);transition:transform .2s}
+.guide-toggle.open .guide-toggle-arrow{transform:rotate(180deg)}
+.guide-body{display:none;background:var(--white);border:0.5px solid var(--gray-light);border-top:none;border-radius:0 0 10px 10px;padding:24px}
+.guide-body.open{display:block}
+
+.guide-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:0.5px solid var(--gray-light);padding-bottom:0}
+.guide-tab{padding:8px 16px;background:transparent;border:none;font-size:12px;color:var(--gray-dark);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px;transition:all .15s}
+.guide-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.guide-panel{display:none}
+.guide-panel.active{display:block}
+
+.guide-section{margin-bottom:22px}
+.guide-section-title{font-size:12px;font-weight:500;color:var(--blue);letter-spacing:0.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--gray-light)}
+.guide-text{font-size:13px;color:var(--black);line-height:1.8}
+.guide-item{margin-bottom:12px;padding:12px 16px;background:var(--gray-pale);border-radius:6px}
+.guide-item-label{font-size:11px;font-weight:500;color:var(--blue);letter-spacing:0.5px;margin-bottom:5px}
+.guide-item-desc{font-size:12px;color:var(--black);line-height:1.7}
+.guide-item-example{font-size:11px;color:var(--gray-dark);margin-top:5px;line-height:1.6}
+.guide-item-example span{color:var(--blue)}
+
+.example-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.example-ok{background:#f0f7f0;border-left:2px solid #5a8a5a;padding:10px 14px;border-radius:0 4px 4px 0;font-size:12px;color:var(--black);line-height:1.6}
+.example-ng{background:var(--terra-light);border-left:2px solid var(--terra);padding:10px 14px;border-radius:0 4px 4px 0;font-size:12px;color:var(--black);line-height:1.6}
+.example-label{font-size:10px;font-weight:500;margin-bottom:5px}
+.ok-label{color:#5a8a5a}
+.ng-label{color:var(--terra)}
+
+.faq-item{margin-bottom:14px;border:0.5px solid var(--gray-light);border-radius:6px;overflow:hidden}
+.faq-q{padding:12px 16px;font-size:13px;font-weight:500;color:var(--black);cursor:pointer;background:var(--gray-pale);display:flex;align-items:center;justify-content:space-between}
+.faq-q:hover{background:var(--blue-light)}
+.faq-a{display:none;padding:12px 16px;font-size:12px;color:var(--black);line-height:1.7;border-top:0.5px solid var(--gray-light)}
+.faq-a.open{display:block}
+
+/* ===== GENRE TABS ===== */
+.genre-label{font-size:12px;font-weight:500;color:var(--gray-dark);margin-bottom:10px}
+.genre-tabs{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+.genre-tab{padding:8px 18px;background:var(--white);border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;color:var(--gray-dark);transition:all .15s}
+.genre-tab:hover{border-color:var(--blue);color:var(--blue)}
+.genre-tab.active{background:var(--blue);border-color:var(--blue);color:var(--white);font-weight:500}
+
+/* ===== FORM CARD ===== */
+.form-card{background:var(--white);border:0.5px solid var(--gray-light);border-radius:12px;padding:28px;margin-bottom:24px}
+.form-card-title{font-size:13px;font-weight:500;color:var(--gray-dark);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:20px;padding-bottom:12px;border-bottom:0.5px solid var(--gray-light)}
+
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.flabel{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--black);margin-bottom:6px}
+.badge-req{background:var(--terra-light);color:var(--terra);font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+.badge-opt{background:var(--gray-pale);color:var(--gray-dark);font-size:10px;padding:1px 6px;border-radius:3px}
+.fhint{font-size:11px;color:var(--gray-dark);margin-top:5px;line-height:1.5}
+.fhint-example{font-size:11px;color:var(--blue);margin-top:3px;line-height:1.5}
+
+input[type=text],textarea,select{width:100%;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;padding:9px 12px;font-size:13px;color:var(--black);outline:none;transition:all .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);background:var(--white)}
+input::placeholder,textarea::placeholder{color:var(--gray-mid)}
+textarea{resize:vertical;min-height:72px;line-height:1.6}
+select{cursor:pointer}
+
+/* ===== TONE CHIPS ===== */
+.tone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tone-chip{padding:8px;border:0.5px solid var(--gray-light);border-radius:6px;background:var(--gray-pale);font-size:12px;color:var(--gray-dark);text-align:center;transition:all .15s}
+.tone-chip:hover{border-color:var(--blue);color:var(--blue)}
+.tone-chip.on{background:var(--blue);border-color:var(--blue);color:var(--white);font-weight:500}
+
+/* ===== GENERATE BUTTON ===== */
+.generate-btn{width:100%;padding:14px;background:var(--black);color:var(--white);border:none;border-radius:8px;font-size:14px;font-weight:500;transition:all .15s;margin-top:4px}
+.generate-btn:hover{background:#333}
+
+/* ===== OUTPUT ===== */
+.output-area{display:none;background:var(--white);border:0.5px solid var(--gray-light);border-radius:12px;overflow:hidden;margin-top:32px}
+.output-area.show{display:block}
+.output-header{padding:16px 22px;background:var(--blue-light);border-bottom:0.5px solid var(--gray-light);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.output-header-title{font-size:13px;font-weight:500;color:var(--blue)}
+.output-header-sub{font-size:11px;color:var(--blue);opacity:0.7}
+.copy-btn{padding:8px 18px;background:var(--blue);color:var(--white);border:none;border-radius:6px;font-size:12px;font-weight:500;transition:all .15s;flex-shrink:0}
+.copy-btn:hover{background:#4a6070}
+.copy-btn.copied{background:#4a7c5f}
+.output-body{padding:22px;font-size:13px;color:var(--black);line-height:1.8;white-space:pre-wrap;max-height:500px;overflow-y:auto;font-family:monospace}
+
+/* ===== TIPS ===== */
+.tips{background:var(--terra-light);border:0.5px solid rgba(184,92,77,0.2);border-radius:8px;padding:14px 18px;margin-top:24px}
+.tips-title{font-size:11px;font-weight:500;color:var(--terra);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px}
+.tips-list{font-size:12px;color:var(--black);line-height:1.8;list-style:none}
+.tips-list li::before{content:"· ";color:var(--terra)}
+
+/* ===== FOOTER ===== */
+.footer{text-align:center;font-size:11px;color:var(--gray-mid);margin-top:48px}
+
+@media(max-width:700px){
+  .steps{grid-template-columns:1fr 1fr}
+  .field-row{grid-template-columns:1fr}
+  .tone-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">BlogCraft</div>
+    <div class="brand-badge" id="header-brand-badge">YourBrand</div>
+  </div>
+  <div class="header-right">プロンプトジェネレーター — APIキー不要</div>
+</div>
+
+<div class="container">
+
+  <div class="intro">
+    <div class="intro-title">ブログ記事プロンプトジェネレーター</div>
+    <div class="intro-desc">フォームに入力して「プロンプトを生成」を押すと、Claude.aiにそのまま貼り付けられる指示文が作成されます。<br>APIキー・費用は不要です。生成したプロンプトをコピーして、Claude.aiのチャットに貼り付けてください。</div>
+  </div>
+
+  <div class="guide-wrap" style="margin-bottom:20px;">
+    <div style="background:var(--white);border:0.5px solid var(--gray-light);border-radius:10px;padding:20px 22px;">
+      <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;">ブランド設定</div>
+      <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">あなたのブランドに合わせて、生成されるプロンプトのトーンが変わります。</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-dark);margin-bottom:5px;">ブランド名 <span style="color:#c0392b">*</span></label>
+          <input type="text" id="set-brand" placeholder="例: YourBrand" oninput="updateBrandBadge()" style="width:100%;padding:9px 11px;border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-dark);margin-bottom:5px;">ブランドの一言説明</label>
+          <input type="text" id="set-desc" placeholder="例: 上質な暮らしを提案するブランド" style="width:100%;padding:9px 11px;border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-dark);margin-bottom:5px;">文体・トーン</label>
+          <select id="set-tone" style="width:100%;padding:9px 11px;border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;">
+            <option value="ですます調で、丁寧で落ち着いた語り口">丁寧・落ち着いた（ですます調）</option>
+            <option value="ですます調で、親しみやすくフレンドリーな語り口">親しみやすい（ですます調）</option>
+            <option value="ですます調で、専門的で信頼感のある語り口">専門的・信頼感（ですます調）</option>
+            <option value="である調で、簡潔で論理的な語り口">簡潔・論理的（である調）</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-dark);margin-bottom:5px;">使ってほしくない表現（カンマ区切り）</label>
+          <input type="text" id="set-ng" value="絶対, 最強, 最高, ヤバい, すごい, ～すべき" style="width:100%;padding:9px 11px;border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-dark);margin-bottom:5px;">ブランド名の表記ルール（任意）</label>
+        <input type="text" id="set-naming" placeholder="例: 「YourBrand」は必ず英字・小文字で表記する" style="width:100%;padding:9px 11px;border:0.5px solid var(--gray-light);border-radius:6px;font-size:13px;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="how-to">
+    <div class="how-to-title">使い方</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">ジャンルを選んで<strong>フォームを入力</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>プロンプトを生成</strong>してコピー</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Claude.ai</strong>のチャットに貼り付け</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">生成された記事を<strong>サイトに貼り付け</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GUIDE SECTION ===== -->
+  <div class="guide-wrap">
+    <button class="guide-toggle" id="guide-toggle" onclick="toggleGuide()">
+      <div class="guide-toggle-left">
+        <div class="guide-toggle-icon">?</div>
+        <span>はじめての方へ — 使い方ガイド・項目の説明・Q&A</span>
+      </div>
+      <span class="guide-toggle-arrow">▼</span>
+    </button>
+    <div class="guide-body" id="guide-body">
+
+      <div class="guide-tabs">
+        <button class="guide-tab active" onclick="switchGuideTab('howto',this)">使い方</button>
+        <button class="guide-tab" onclick="switchGuideTab('fields',this)">各項目の説明</button>
+        <button class="guide-tab" onclick="switchGuideTab('deco',this)">自動装飾</button>
+        <button class="guide-tab" onclick="switchGuideTab('tone',this)">おすすめのトーン</button>
+        <button class="guide-tab" onclick="switchGuideTab('faq',this)">よくある質問</button>
+      </div>
+
+      <!-- 使い方 -->
+      <div class="guide-panel active" id="panel-howto">
+        <div class="guide-section">
+          <div class="guide-section-title">このツールについて</div>
+          <div class="guide-text">フォームに入力して「プロンプトを生成」を押すと、Claude.aiにそのまま貼り付けられる指示文(プロンプト)が作成されます。<br><br>
+          APIキー・費用は一切不要です。上で設定したブランドのトーンが自動的にプロンプトに組み込まれるため、誰が使っても統一されたトーン・世界観の記事が生成できます。</div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">手順</div>
+          <div class="guide-item">
+            <div class="guide-item-label">STEP 1 — ジャンルを選ぶ</div>
+            <div class="guide-item-desc">「商品・製品紹介」「ハウツー・お役立ち」「店舗・施設案内」「サービス紹介」から書きたい記事のジャンルを選んでください。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">STEP 2 — フォームに入力する</div>
+            <div class="guide-item-desc">「必須」マークのテーマだけ入力すれば動きます。他の項目は入れるほど精度が上がりますが、空欄でもOKです。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">STEP 3 — プロンプトを生成してコピー</div>
+            <div class="guide-item-desc">「プロンプトを生成する」ボタンを押すと、下部に指示文が表示されます。「コピー」ボタンを押してクリップボードにコピーしてください。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">STEP 4 — Claude.aiに貼り付けて送信</div>
+            <div class="guide-item-desc">claude.ai を開き、チャット欄にペーストして送信するだけです。20秒〜1分で記事が生成されます。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">STEP 5 — Shopifyに貼り付ける</div>
+            <div class="guide-item-desc">Shopify管理画面 → ブログ記事 → 新規作成 → 本文エディタ右上の「&lt;&gt;」ボタンでHTMLモードに切替 → 生成された記事を貼り付け → プレビューで確認。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 各項目の説明 -->
+      <div class="guide-panel" id="panel-fields">
+        <div class="guide-section">
+          <div class="guide-section-title">必須項目</div>
+          <div class="guide-item">
+            <div class="guide-item-label">記事のテーマ <span style="background:var(--terra-light);color:var(--terra);font-size:10px;padding:1px 5px;border-radius:3px;">必須</span></div>
+            <div class="guide-item-desc">書きたい記事の内容を一言で表してください。具体的なほど良い記事になります。</div>
+            <div class="guide-item-example">
+              <span>良い例:</span>「失敗しない商品の選び方とチェックポイント」<br>
+              「初心者が最初に知っておきたい基礎知識」<br>
+              <span>惜しい例:</span>「商品について」(漠然としすぎる)
+            </div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">推奨項目(入れるほど精度が上がる)</div>
+          <div class="guide-item">
+            <div class="guide-item-label">ターゲット読者</div>
+            <div class="guide-item-desc">誰に向けた記事かを書きます。AIが読者に合った言葉・難易度・例を選んでくれます。</div>
+            <div class="guide-item-example">
+              <span>例:</span>「初めて購入を検討している20〜30代」「比較検討中の方」「リピート購入を考えている方」
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">SEOキーワード</div>
+            <div class="guide-item-desc">Googleで上位表示を狙いたい検索ワードをカンマ区切りで入力します。3〜6個が目安です。難しく考えず「この記事を読んでほしい人はGoogleでどう検索するか」を想像してください。</div>
+            <div class="guide-item-example">
+              <span>例:</span>「商品名, 選び方, おすすめ」<br>
+              「サービス名 地域, 体験 予約, 比較」
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">含めたい内容・見出し</div>
+            <div class="guide-item-desc">記事に必ず入れてほしいセクションや情報を箇条書きで書きます。空欄でもAIが構成を考えてくれますが、具体的な商品情報・サービス名を入れたい場合はここに書くと確実です。</div>
+            <div class="guide-item-example">
+              <span>例:</span>「- 商品の特徴について / - 店舗での体験 / - 使い方のポイント」
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">CTA(行動喚起テキスト)</div>
+            <div class="guide-item-desc">記事の末尾に「次にどこへ行ってほしいか」を書きます。店舗への来店、ECサイトへの誘導、カウンセリング予約など。</div>
+            <div class="guide-item-example">
+              <span>例:</span>「店舗では体験・ご相談ができます」<br>
+              「詳しくはオンラインストアをご覧ください」
+            </div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">スタイル設定</div>
+          <div class="guide-item">
+            <div class="guide-item-label">文調</div>
+            <div class="guide-item-desc">記事の雰囲気を選びます。迷ったら、上のブランド設定で選んだトーンに合わせるのがおすすめです。</div>
+            <div class="guide-item-example">
+              <span>親しみやすい:</span> 読者に語りかけるような温かみのある文体。商品紹介・店舗紹介に向く<br>
+              <span>専門的:</span> 信頼感があり根拠を重視した文体。サプリ・栄養成分の解説に向く<br>
+              <span>共感重視:</span> 読者の悩みに寄り添う文体。ダイエット・ボディメイク記事に向く
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">記事の長さ</div>
+            <div class="guide-item-desc">SEO上位表示を狙うなら長め(7000〜8000字)がおすすめです。ただし長すぎると生成に2〜3分かかる場合があります。</div>
+            <div class="guide-item-example">
+              <span>短め(4000〜5000字):</span> 商品紹介・イベント告知など情報量が少ない記事<br>
+              <span>標準(5500〜6500字):</span> 汎用。ほとんどの記事はこれでOK<br>
+              <span>長め(7000〜8000字):</span> 網羅型ガイド記事・SEO上位表示狙い
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 自動装飾 -->
+      <div class="guide-panel" id="panel-deco">
+        <div class="guide-section">
+          <div class="guide-section-title">生成される記事に自動で組み込まれる装飾要素</div>
+          <div class="guide-text" style="margin-bottom:18px;">このツールで生成される記事には、harajuku構造 × Erewhonカラーの装飾要素がAIによって自動的に挿入されます。ホワイト/クリーム背景・バーントオレンジアクセント・Jostフォントで統一されます。</div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">POINTボックス</div>
+          <div class="guide-text" style="font-size:12px;color:#5f5f5f;margin-bottom:10px;">概念・定義・解説系の見出し直後に使われます。</div>
+          <div style="background:#f2efe6;border-left:2px solid #c8620a;padding:16px 20px;margin:10px 0;">
+            <div style="font-size:9px;letter-spacing:4px;color:#c8620a;text-transform:uppercase;font-family:'Jost',sans-serif;margin-bottom:8px;">Point</div>
+            <div style="font-size:13px;color:#1a1a17;line-height:1.9;font-weight:300;">タンパク質摂取は1日に体重×1.5gが理想です。</div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">ステップリスト</div>
+          <div class="guide-text" style="font-size:12px;color:#5f5f5f;margin-bottom:10px;">手順や順序のある説明に使われます。</div>
+          <div style="margin:10px 0;">
+            <div style="display:flex;gap:20px;padding:14px 0;border-bottom:0.5px solid #e4e0d4;align-items:flex-start;">
+              <div style="font-family:'Jost',sans-serif;font-size:24px;color:#a0998a;line-height:1;min-width:28px;font-weight:700;">01</div>
+              <div style="font-size:13px;color:#5a5a50;line-height:1.8;padding-top:6px;font-weight:300;">食後に摂取する</div>
+            </div>
+            <div style="display:flex;gap:20px;padding:14px 0;align-items:flex-start;">
+              <div style="font-family:'Jost',sans-serif;font-size:24px;color:#a0998a;line-height:1;min-width:28px;font-weight:700;">02</div>
+              <div style="font-size:13px;color:#5a5a50;line-height:1.8;padding-top:6px;font-weight:300;">水分を多めに摂る</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">商品紹介カード</div>
+          <div class="guide-text" style="font-size:12px;color:#5f5f5f;margin-bottom:10px;">商品紹介系の見出し直後に使われます。1サイズ版と複数サイズ比較版を文脈に応じて使い分けます。</div>
+
+          <div style="font-size:11px;color:#5f5f5f;margin-top:12px;margin-bottom:6px;">▼ 1サイズ版</div>
+          <div style="background:#f2efe6;border:0.5px solid #ddd8cc;padding:20px;margin:10px 0;">
+            <div style="margin-bottom:10px;"><span style="display:inline-block;font-size:8px;letter-spacing:4px;text-transform:uppercase;background:#faebd7;color:#c8620a;padding:4px 10px;border:0.5px solid #e4c9a8;">CREAPURE® 採用</span></div>
+            <div style="font-family:'Jost',sans-serif;font-size:16px;font-weight:700;color:#1a1a17;margin-bottom:6px;">YourBrand サンプル商品</div>
+            <div style="font-size:12px;color:#5a5a50;margin-bottom:16px;line-height:1.7;font-weight:300;">ドイツ製・最高品質モノハイドレート。無味無臭で飲みやすい。</div>
+            <div style="border:0.5px solid #ddd8cc;background:#faf8f3;padding:14px;text-align:center;">
+              <div style="font-size:9px;letter-spacing:3px;color:#a0998a;text-transform:uppercase;margin-bottom:4px;">500g</div>
+              <div style="font-family:'Jost',sans-serif;font-size:22px;color:#c8620a;font-weight:700;">¥4,980</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;color:#5f5f5f;margin-top:14px;margin-bottom:6px;">▼ 複数サイズ比較版</div>
+          <div style="background:#f2efe6;border:0.5px solid #ddd8cc;padding:20px;margin:10px 0;">
+            <div style="margin-bottom:10px;"><span style="display:inline-block;font-size:8px;letter-spacing:4px;text-transform:uppercase;background:#faebd7;color:#c8620a;padding:4px 10px;border:0.5px solid #e4c9a8;">CREAPURE® 採用</span></div>
+            <div style="font-family:'Jost',sans-serif;font-size:16px;font-weight:700;color:#1a1a17;margin-bottom:6px;">YourBrand サンプル商品</div>
+            <div style="font-size:12px;color:#5a5a50;margin-bottom:16px;line-height:1.7;font-weight:300;">ドイツ製・最高品質モノハイドレート。</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5px;background:#ddd8cc;border:0.5px solid #ddd8cc;">
+              <div style="background:#faf8f3;padding:14px;text-align:center;">
+                <div style="font-size:9px;letter-spacing:3px;color:#a0998a;text-transform:uppercase;margin-bottom:4px;">500g</div>
+                <div style="font-family:'Jost',sans-serif;font-size:20px;color:#1a1a17;font-weight:700;">¥4,980</div>
+              </div>
+              <div style="background:#faebd7;padding:14px;text-align:center;">
+                <div style="font-size:9px;letter-spacing:3px;color:#c8620a;text-transform:uppercase;margin-bottom:4px;">1000g お得</div>
+                <div style="font-family:'Jost',sans-serif;font-size:20px;color:#c8620a;font-weight:700;">¥7,980</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">CTAボックス(記事末尾)</div>
+          <div style="text-align:center;padding:24px;border-top:0.5px solid #ddd8cc;border-bottom:0.5px solid #ddd8cc;margin:10px 0;background:#f2efe6;">
+            <div style="font-size:9px;letter-spacing:4px;color:#a0998a;text-transform:uppercase;margin-bottom:12px;">Visit Us</div>
+            <div style="font-family:'Jost',sans-serif;font-size:14px;color:#1a1a17;font-weight:300;margin-bottom:18px;">店舗では体験・ご相談を承っております。</div>
+            <span style="display:inline-block;background:#1a1a17;color:#faf8f3;font-size:9px;font-weight:500;letter-spacing:4px;text-transform:uppercase;padding:12px 28px;">View Product →</span>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">バッジ</div>
+          <div class="guide-text" style="font-size:12px;color:#5f5f5f;margin-bottom:10px;">注意・限定・推奨を伝えます。合計3箇所まで。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+            <span style="display:inline-block;font-size:8px;letter-spacing:4px;text-transform:uppercase;background:#1a1a17;color:#faf8f3;padding:4px 10px;">LIMITED</span>
+            <span style="display:inline-block;font-size:8px;letter-spacing:4px;text-transform:uppercase;background:#faebd7;color:#c8620a;padding:4px 10px;border:0.5px solid #e4c9a8;">RECOMMENDED</span>
+            <span style="display:inline-block;font-size:8px;letter-spacing:4px;text-transform:uppercase;background:#faebd7;color:#c8620a;padding:4px 10px;border:0.5px solid #e4c9a8;">在庫わずか</span>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-section-title">装飾を確実に出したい場合</div>
+          <div class="guide-text" style="font-size:13px;color:#1A1A1A;line-height:1.8;">商品紹介カードを必ず含めたい場合は、「<strong>含めたい内容・見出し</strong>」に「商品の紹介(価格・サイズ含む)」と記入してください。商品名・価格・サイズを「<strong>紹介する商品名</strong>」欄に具体的に入力すると、AIが自動的にカード型で表示します。</div>
+        </div>
+      </div>
+
+      <!-- おすすめのトーン -->
+      <div class="guide-panel" id="panel-tone">
+        <div class="guide-section">
+          <div class="guide-section-title">おすすめは「シンプルで誠実」</div>
+          <div class="guide-text" style="margin-bottom:16px;">競合の派手なフィットネスブランドとは正反対のトーンを目指しています。煽らず、押し付けず、選択肢を提示する姿勢が基本です。このツールはブランドガイドラインが自動的に組み込まれているため、以下のルールは自動的に守られます。</div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">導入文の例</div>
+          <div class="example-pair">
+            <div class="example-ok">
+              <div class="example-label ok-label">◯ おすすめ</div>
+              商品選びで迷っている方も多いと思います。そんな方に、選び方のポイントをお伝えします。
+            </div>
+            <div class="example-ng">
+              <div class="example-label ng-label">✕ 避けたいトーン</div>
+              みなさん!商品選びで悩んでいませんか?今日は絶対に失敗しない最強の選び方を大公開!!!
+            </div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">商品紹介の例</div>
+          <div class="example-pair">
+            <div class="example-ok">
+              <div class="example-label ok-label">◯ おすすめ</div>
+              YourBrandのオリジナル商品は、選択肢が豊富です。実際にお試しいただける店舗もございます。
+            </div>
+            <div class="example-ng">
+              <div class="example-label ng-label">✕ 避けたいトーン</div>
+              YourBrandの最強商品なら絶対に満足できます!今すぐ買わないと損ですよ!
+            </div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">CTA(末尾の行動喚起)の例</div>
+          <div class="example-pair">
+            <div class="example-ok">
+              <div class="example-label ok-label">◯ おすすめ</div>
+              店舗では、体験・ご相談を承っております。詳しくは店舗ページをご覧ください。
+            </div>
+            <div class="example-ng">
+              <div class="example-label ng-label">✕ 避けたいトーン</div>
+              今すぐ買わないと売り切れ!絶対お得な今だけのチャンス!お見逃しなく!!
+            </div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-title">禁止ワード一覧</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">絶対</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">必ず</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">最強</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">最高</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">すごい</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">ヤバい</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">マジで</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">〜すべき</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">!!!</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">100%</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">損しますよ</span>
+            <span style="background:var(--terra-light);color:var(--terra);font-size:11px;padding:3px 10px;border-radius:3px;">いかがでしたか</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- よくある質問 -->
+      <div class="guide-panel" id="panel-faq">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">生成された記事の品質が気に入らない場合は? <span>▼</span></div>
+          <div class="faq-a">Claude.aiのチャット欄にそのまま追加で指示を送れます。例えば:「もう少し専門的な内容に書き直してください」「導入部分をもっと短くしてください」「その商品の説明をもっと詳しく書いてください」などと送ると、その部分だけ修正してくれます。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Shopifyに貼り付けたら文字化けした・見た目が崩れた <span>▼</span></div>
+          <div class="faq-a">Shopifyのブログ編集画面で「リッチテキスト」モードではなく「HTML」モードに切り替えてから貼り付けてください。エディタ右上の「&lt;&gt;」マークをクリックするとHTMLモードになります。リッチテキストモードのままだとHTMLタグが文字として表示されてしまいます。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">毎回同じプロンプトを使いたい場合は? <span>▼</span></div>
+          <div class="faq-a">生成されたプロンプトをメモ帳やNotionなどに保存しておくと、次回からそのままClaude.aiに貼り付けて使えます。テーマ部分だけ変えれば、同じ設定で別の記事も作れます。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">商品名や価格が間違って書かれた場合は? <span>▼</span></div>
+          <div class="faq-a">AIは時々事実を間違えます。公開前に必ず商品名・価格・在庫状況・リンクURLなどを手動で確認してください。「商品名はXXXです。修正してください」とClaude.aiに送れば直してくれます。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">生成に時間がかかる場合は? <span>▼</span></div>
+          <div class="faq-a">長め(7000〜8000字)を選ぶと2〜3分かかることがあります。Claude.aiは生成中も少しずつ文章を表示していきます。完全に止まった場合は、もう一度同じプロンプトを送ってみてください。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Claude.aiが「制限に達した」とエラーを出した場合は? <span>▼</span></div>
+          <div class="faq-a">Claude.aiのTeamプランには1日あたりの使用上限があります。時間を置いてから再度試してください。また、記事の長さを「短め」に変えると上限に達しにくくなります。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="genre-label">ジャンルを選択</div>
+  <div class="genre-tabs">
+    <button class="genre-tab active" onclick="switchGenre('protein')">商品・製品紹介</button>
+    <button class="genre-tab" onclick="switchGenre('gym')">ハウツー・お役立ち</button>
+    <button class="genre-tab" onclick="switchGenre('store')">店舗・施設案内</button>
+    <button class="genre-tab" onclick="switchGenre('service')">サービス紹介</button>
+  </div>
+
+  <!-- ===== PROTEIN FORM ===== -->
+  <div id="form-protein" class="genre-form">
+    <div class="form-card">
+      <div class="form-card-title">基本情報</div>
+
+      <div class="field">
+        <div class="flabel">記事のテーマ <span class="badge-req">必須</span></div>
+        <input type="text" id="p-theme" placeholder="例: 初心者向け・失敗しない商品の選び方" />
+        <div class="fhint-example">例: 「商品Aと商品Bの違いと選び方」「使うタイミングと効果」「目的別の活用法」</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="flabel">ターゲット読者 <span class="badge-opt">任意</span></div>
+          <input type="text" id="p-target" placeholder="例: 初めて購入する20〜30代" />
+          <div class="fhint">空欄でもOK。書くと記事の精度が上がります</div>
+        </div>
+        <div class="field">
+          <div class="flabel">紹介する商品名 <span class="badge-opt">任意</span></div>
+          <input type="text" id="p-product" placeholder="例: YourBrand オリジナル商品" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">SEOキーワード <span class="badge-opt">任意</span></div>
+        <input type="text" id="p-kw" placeholder="例: 商品名, 選び方, おすすめ" />
+        <div class="fhint">カンマ区切りで入力。3〜6個が目安</div>
+        <div class="fhint-example">参考KW: 「商品名 効果」「商品A 商品B 違い」「使い方 初心者」</div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">含めたい内容・見出し <span class="badge-opt">任意</span></div>
+        <textarea id="p-headings" placeholder="例:&#10;- 商品Aと商品Bの違い&#10;- 店舗での体験について&#10;- 使い方の目安"></textarea>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">スタイル設定</div>
+
+      <div class="field">
+        <div class="flabel">文調</div>
+        <div class="tone-grid" id="p-tone-grid">
+          <button class="tone-chip on" onclick="selectTone('p','親しみやすく丁寧な',this)">親しみやすい</button>
+          <button class="tone-chip" onclick="selectTone('p','プロフェッショナルで信頼感のある',this)">専門的</button>
+          <button class="tone-chip" onclick="selectTone('p','データや根拠を重視した論理的な',this)">論理的</button>
+          <button class="tone-chip" onclick="selectTone('p','共感を大切にした温かい',this)">共感重視</button>
+          <button class="tone-chip" onclick="selectTone('p','カジュアルで話しかけるような',this)">カジュアル</button>
+          <button class="tone-chip" onclick="selectTone('p','高級感があり洗練された',this)">ラグジュアリー</button>
+        </div>
+      </div>
+
+      <div class="field-row" style="margin-top:16px">
+        <div class="field">
+          <div class="flabel">記事の長さ</div>
+          <select id="p-length">
+            <option value="4000〜5000字">短め(4000〜5000字)</option>
+            <option value="5500〜6500字" selected>標準(5500〜6500字)</option>
+            <option value="7000〜8000字">長め(7000〜8000字)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="flabel">構成スタイル</div>
+          <select id="p-structure">
+            <option value="標準構成(導入→本文→まとめ)">標準構成</option>
+            <option value="ハウツー形式(ステップ解説)">ハウツー形式</option>
+            <option value="リスト形式(○選・○つのポイント)">リスト形式</option>
+            <option value="Q&A形式(よくある質問)">Q&A形式</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">CTA(記事末尾の行動喚起) <span class="badge-opt">任意</span></div>
+        <input type="text" id="p-cta" placeholder="例: 店舗で体験・ご相談ができます" />
+      </div>
+
+      <div class="field">
+        <div class="flabel">参照URL <span class="badge-opt">任意</span></div>
+        <div class="fhint">記事作成の参考にするURLを入力してください(複数可)</div>
+        <div id="p-url-list" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        <button type="button" onclick="addUrl('p')" style="margin-top:6px;padding:6px 14px;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;font-size:12px;color:var(--gray-dark);cursor:pointer;text-align:left;">+ URLを追加</button>
+      </div>
+    </div>
+
+    <button class="generate-btn" onclick="generate('protein')">プロンプトを生成する</button>
+  </div>
+
+  <!-- ===== GYM FORM ===== -->
+  <div id="form-gym" class="genre-form" style="display:none">
+    <div class="form-card">
+      <div class="form-card-title">基本情報</div>
+
+      <div class="field">
+        <div class="flabel">記事のテーマ <span class="badge-req">必須</span></div>
+        <input type="text" id="g-theme" placeholder="例: 初心者でも続けられる○○の完全ガイド" />
+        <div class="fhint-example">例: 「初心者が最初の1ヶ月で意識すること」「忙しい人向けの継続のcoツ」「目的別の効果的な進め方」</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="flabel">ターゲット読者 <span class="badge-opt">任意</span></div>
+          <input type="text" id="g-target" placeholder="例: 出張が多い30〜40代ビジネスマン" />
+        </div>
+        <div class="field">
+          <div class="flabel">紹介するサービス <span class="badge-opt">任意</span></div>
+          <input type="text" id="g-product" placeholder="例: YourBrand のサービス" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">SEOキーワード <span class="badge-opt">任意</span></div>
+        <input type="text" id="g-kw" placeholder="例: サービス名 地域, 体験, 初心者 始め方" />
+        <div class="fhint-example">参考KW: 「サービス名 体験」「○○ 頻度 効果」「○○ 自宅 やり方」</div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">含めたい内容・見出し <span class="badge-opt">任意</span></div>
+        <textarea id="g-headings" placeholder="例:&#10;- 比較・一覧&#10;- YourBrand のサービス詳細&#10;- 補足情報・関連情報"></textarea>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">スタイル設定</div>
+
+      <div class="field">
+        <div class="flabel">文調</div>
+        <div class="tone-grid" id="g-tone-grid">
+          <button class="tone-chip on" onclick="selectTone('g','親しみやすく丁寧な',this)">親しみやすい</button>
+          <button class="tone-chip" onclick="selectTone('g','プロフェッショナルで信頼感のある',this)">専門的</button>
+          <button class="tone-chip" onclick="selectTone('g','データや根拠を重視した論理的な',this)">論理的</button>
+          <button class="tone-chip" onclick="selectTone('g','共感を大切にした温かい',this)">共感重視</button>
+          <button class="tone-chip" onclick="selectTone('g','カジュアルで話しかけるような',this)">カジュアル</button>
+          <button class="tone-chip" onclick="selectTone('g','高級感があり洗練された',this)">ラグジュアリー</button>
+        </div>
+      </div>
+
+      <div class="field-row" style="margin-top:16px">
+        <div class="field">
+          <div class="flabel">記事の長さ</div>
+          <select id="g-length">
+            <option value="4000〜5000字">短め(4000〜5000字)</option>
+            <option value="5500〜6500字" selected>標準(5500〜6500字)</option>
+            <option value="7000〜8000字">長め(7000〜8000字)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="flabel">構成スタイル</div>
+          <select id="g-structure">
+            <option value="標準構成(導入→本文→まとめ)">標準構成</option>
+            <option value="ハウツー形式(ステップ解説)">ハウツー形式</option>
+            <option value="リスト形式(○選・○つのポイント)">リスト形式</option>
+            <option value="Q&A形式(よくある質問)">Q&A形式</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">CTA(記事末尾の行動喚起) <span class="badge-opt">任意</span></div>
+        <input type="text" id="g-cta" placeholder="例: YourBrand のサービスは○○から利用可能です" />
+      </div>
+
+      <div class="field">
+        <div class="flabel">参照URL <span class="badge-opt">任意</span></div>
+        <div class="fhint">記事作成の参考にするURLを入力してください(複数可)</div>
+        <div id="g-url-list" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        <button type="button" onclick="addUrl('g')" style="margin-top:6px;padding:6px 14px;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;font-size:12px;color:var(--gray-dark);cursor:pointer;text-align:left;">+ URLを追加</button>
+      </div>
+    </div>
+
+    <button class="generate-btn" onclick="generate('gym')">プロンプトを生成する</button>
+  </div>
+
+  <!-- ===== STORE FORM ===== -->
+  <div id="form-store" class="genre-form" style="display:none">
+    <div class="form-card">
+      <div class="form-card-title">基本情報</div>
+
+      <div class="field">
+        <div class="flabel">記事のテーマ <span class="badge-req">必須</span></div>
+        <input type="text" id="s-theme" placeholder="例: YourBrand ○○店へのアクセスと駐車場情報まとめ" />
+        <div class="fhint-example">例: 「○○店の営業時間・定休日まとめ」「最寄り駅から店舗への行き方」</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="flabel">ターゲット読者 <span class="badge-opt">任意</span></div>
+          <input type="text" id="s-target" placeholder="例: 初めて来店する方" />
+        </div>
+        <div class="field">
+          <div class="flabel">SEOキーワード <span class="badge-opt">任意</span></div>
+          <input type="text" id="s-kw" placeholder="例: 店舗名 地域, ○○ 店舗" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">含めたい情報 <span class="badge-opt">任意</span></div>
+        <textarea id="s-headings" placeholder="例:&#10;- 営業時間・定休日&#10;- 駐車場情報&#10;- 支払い方法(PayPay可など)&#10;- 試飲・カウンセリングについて"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="flabel">CTA <span class="badge-opt">任意</span></div>
+        <input type="text" id="s-cta" placeholder="例: お気軽にご来店ください。試飲・ご相談は無料です" />
+      </div>
+
+      <div class="field">
+        <div class="flabel">参照URL <span class="badge-opt">任意</span></div>
+        <div class="fhint">記事作成の参考にするURLを入力してください(複数可)</div>
+        <div id="s-url-list" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        <button type="button" onclick="addUrl('s')" style="margin-top:6px;padding:6px 14px;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;font-size:12px;color:var(--gray-dark);cursor:pointer;text-align:left;">+ URLを追加</button>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">スタイル設定</div>
+      <div class="field">
+        <div class="flabel">文調</div>
+        <div class="tone-grid" id="s-tone-grid">
+          <button class="tone-chip on" onclick="selectTone('s','親しみやすく丁寧な',this)">親しみやすい</button>
+          <button class="tone-chip" onclick="selectTone('s','プロフェッショナルで信頼感のある',this)">専門的</button>
+          <button class="tone-chip" onclick="selectTone('s','データや根拠を重視した論理的な',this)">論理的</button>
+          <button class="tone-chip" onclick="selectTone('s','共感を大切にした温かい',this)">共感重視</button>
+          <button class="tone-chip" onclick="selectTone('s','カジュアルで話しかけるような',this)">カジュアル</button>
+          <button class="tone-chip" onclick="selectTone('s','高級感があり洗練された',this)">ラグジュアリー</button>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:16px">
+        <div class="field">
+          <div class="flabel">記事の長さ</div>
+          <select id="s-length">
+            <option value="4000〜5000字">短め(4000〜5000字)</option>
+            <option value="5500〜6500字" selected>標準(5500〜6500字)</option>
+            <option value="7000〜8000字">長め(7000〜8000字)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="flabel">構成スタイル</div>
+          <select id="s-structure">
+            <option value="標準構成(導入→本文→まとめ)">標準構成</option>
+            <option value="Q&A形式(よくある質問)">Q&A形式</option>
+            <option value="リスト形式(○選・○つのポイント)">リスト形式</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="generate-btn" onclick="generate('store')">プロンプトを生成する</button>
+  </div>
+
+  <!-- ===== SERVICE FORM ===== -->
+  <div id="form-service" class="genre-form" style="display:none">
+    <div class="form-card">
+      <div class="form-card-title">基本情報</div>
+
+      <div class="field">
+        <div class="flabel">記事のテーマ <span class="badge-req">必須</span></div>
+        <input type="text" id="sv-theme" placeholder="例: ○○サービスとは?YourBrand で受けられる内容" />
+        <div class="fhint-example">例: 「サービスの流れと料金について」「カウンセリングの内容」</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="flabel">ターゲット読者 <span class="badge-opt">任意</span></div>
+          <input type="text" id="sv-target" placeholder="例: ボディメイクに興味のある20〜40代女性" />
+        </div>
+        <div class="field">
+          <div class="flabel">紹介するサービス名 <span class="badge-opt">任意</span></div>
+          <input type="text" id="sv-product" placeholder="例: サービスA、サービスB" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">SEOキーワード <span class="badge-opt">任意</span></div>
+        <input type="text" id="sv-kw" placeholder="例: サービス名 地域, ○○ 体験" />
+        <div class="fhint-example">参考KW: 「サービス名 効果」「サービス 料金 地域」「○○ 初回」</div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">含めたい情報 <span class="badge-opt">任意</span></div>
+        <textarea id="sv-headings" placeholder="例:&#10;- サービスの特徴と効果&#10;- 施術の流れ&#10;- 料金・所要時間&#10;- よくある質問"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="flabel">CTA <span class="badge-opt">任意</span></div>
+        <input type="text" id="sv-cta" placeholder="例: 気になる方はお気軽にご相談ください。初回カウンセリングは無料です" />
+      </div>
+
+      <div class="field">
+        <div class="flabel">参照URL <span class="badge-opt">任意</span></div>
+        <div class="fhint">記事作成の参考にするURLを入力してください(複数可)</div>
+        <div id="sv-url-list" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+        <button type="button" onclick="addUrl('sv')" style="margin-top:6px;padding:6px 14px;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;font-size:12px;color:var(--gray-dark);cursor:pointer;text-align:left;">+ URLを追加</button>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">スタイル設定</div>
+      <div class="field">
+        <div class="flabel">文調</div>
+        <div class="tone-grid" id="sv-tone-grid">
+          <button class="tone-chip on" onclick="selectTone('sv','親しみやすく丁寧な',this)">親しみやすい</button>
+          <button class="tone-chip" onclick="selectTone('sv','プロフェッショナルで信頼感のある',this)">専門的</button>
+          <button class="tone-chip" onclick="selectTone('sv','データや根拠を重視した論理的な',this)">論理的</button>
+          <button class="tone-chip" onclick="selectTone('sv','共感を大切にした温かい',this)">共感重視</button>
+          <button class="tone-chip" onclick="selectTone('sv','カジュアルで話しかけるような',this)">カジュアル</button>
+          <button class="tone-chip" onclick="selectTone('sv','高級感があり洗練された',this)">ラグジュアリー</button>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:16px">
+        <div class="field">
+          <div class="flabel">記事の長さ</div>
+          <select id="sv-length">
+            <option value="4000〜5000字">短め(4000〜5000字)</option>
+            <option value="5500〜6500字" selected>標準(5500〜6500字)</option>
+            <option value="7000〜8000字">長め(7000〜8000字)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="flabel">構成スタイル</div>
+          <select id="sv-structure">
+            <option value="標準構成(導入→本文→まとめ)">標準構成</option>
+            <option value="ハウツー形式(ステップ解説)">ハウツー形式</option>
+            <option value="Q&A形式(よくある質問)">Q&A形式</option>
+            <option value="リスト形式(○選・○つのポイント)">リスト形式</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="generate-btn" onclick="generate('service')">プロンプトを生成する</button>
+  </div>
+
+  <!-- ===== OUTPUT ===== -->
+  <div class="output-area" id="output-area">
+    <div class="output-header">
+      <div>
+        <div class="output-header-title">① Claude.aiに貼り付けるプロンプト</div>
+        <div class="output-header-sub">このテキストをコピーして、Claude.aiの新しいチャットに貼り付けてください</div>
+      </div>
+      <button class="copy-btn" id="copy-btn" onclick="copyPrompt()">コピー</button>
+    </div>
+    <div class="output-body" id="output-body"></div>
+  </div>
+
+  <div id="json-paste-area" style="margin-top:20px;background:var(--white);border:0.5px solid var(--gray-light);border-radius:12px;overflow:hidden;display:none;" class="output-area show">
+    <div class="output-header">
+      <div>
+        <div class="output-header-title">② Claude.aiの返答をここに貼り付ける</div>
+        <div class="output-header-sub">Claude.aiが返したJSONテキストをそのまま貼り付けて「HTMLに変換」を押してください</div>
+      </div>
+      <button class="copy-btn" onclick="tryBuildPreview()">HTMLに変換</button>
+    </div>
+    <textarea id="json-input" style="width:100%;min-height:160px;background:var(--gray-pale);border:none;padding:16px;font-size:12px;font-family:monospace;color:var(--black);outline:none;resize:vertical;" placeholder="Claude.aiの返答(JSON)をここに貼り付けてください..."></textarea>
+  </div>
+
+  <div id="preview-wrap" style="display:none;margin-top:20px;background:var(--white);border:0.5px solid var(--gray-light);border-radius:12px;overflow:hidden;">
+    <div class="output-header">
+      <div>
+        <div class="output-header-title">③ 完成プレビュー & HTMLコピー</div>
+        <div class="output-header-sub">Shopifyのブログ記事にHTMLモードで貼り付けてください</div>
+      </div>
+      <button class="copy-btn" id="copy-html-btn" onclick="copyHTML()">HTMLコピー</button>
+    </div>
+    <iframe id="preview-iframe" style="width:100%;height:700px;border:none;display:block;" sandbox="allow-same-origin"></iframe>
+  </div>
+
+  <div class="tips">
+    <div class="tips-title">Claude.ai での使い方のコツ</div>
+    <ul class="tips-list">
+      <li>プロンプトをコピーしたら <strong>claude.ai</strong> を開いてチャット欄に貼り付けて送信するだけです</li>
+      <li>生成された記事に修正したい箇所があれば「〇〇の部分をもう少し詳しく書いてください」と追加で送ってください</li>
+      <li>Shopifyへの貼り付けは、ブログ編集画面で <strong>「&lt;&gt;」ボタン → ソースコードビュー</strong> に切り替えてから行ってください</li>
+      <li>公開前に<strong>商品名・価格・URL</strong>などの事実情報を必ず確認してください</li>
+    </ul>
+  </div>
+
+  <div class="footer">BlogCraft — プロンプトジェネレーター<br>APIキー不要 · コスト0円 · ブランド設定でトーンを統一</div>
+
+</div>
+
+<script>
+var tones = { p:'親しみやすく丁寧な', g:'親しみやすく丁寧な', s:'親しみやすく丁寧な', sv:'親しみやすく丁寧な' };
+
+function toggleGuide() {
+  document.getElementById('guide-toggle').classList.toggle('open');
+  document.getElementById('guide-body').classList.toggle('open');
+}
+function switchGuideTab(tab, btn) {
+  document.querySelectorAll('.guide-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.guide-panel').forEach(function(p){p.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+function toggleFaq(el) { el.nextElementSibling.classList.toggle('open'); }
+function switchGenre(genre) {
+  document.querySelectorAll('.genre-form').forEach(function(f){f.style.display='none';});
+  document.getElementById('form-' + genre).style.display = 'block';
+  document.querySelectorAll('.genre-tab').forEach(function(t){t.classList.remove('active');});
+  event.target.classList.add('active');
+  document.getElementById('output-area').classList.remove('show');
+}
+function selectTone(prefix, tone, btn) {
+  document.querySelectorAll('#' + prefix + '-tone-grid .tone-chip').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  tones[prefix] = tone;
+}
+function g(id) {
+  var el = document.getElementById(id);
+  return el ? (el.value || '').trim() : '';
+}
+
+function addUrl(prefix) {
+  var list = document.getElementById(prefix + '-url-list');
+  var idx = list.children.length + 1;
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:6px;align-items:center;';
+  row.innerHTML = '<input type="text" placeholder="https://..." style="flex:1;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--black);outline:none;" />' +
+    '<button type="button" onclick="this.parentNode.remove()" style="width:28px;height:28px;background:var(--gray-pale);border:0.5px solid var(--gray-light);border-radius:6px;font-size:14px;color:var(--gray-dark);cursor:pointer;flex-shrink:0;">×</button>';
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function getUrls(prefix) {
+  var list = document.getElementById(prefix + '-url-list');
+  if (!list) return [];
+  var urls = [];
+  list.querySelectorAll('input').forEach(function(input) {
+    var val = (input.value || '').trim();
+    if (val) urls.push(val);
+  });
+  return urls;
+}
+
+// ===== ブランド設定（フォームから取得） =====
+function getBrandConfig() {
+  return {
+    brand: (document.getElementById('set-brand')?.value || 'YourBrand').trim() || 'YourBrand',
+    desc: (document.getElementById('set-desc')?.value || '').trim(),
+    tone: document.getElementById('set-tone')?.value || 'ですます調で、丁寧で落ち着いた語り口',
+    ng: (document.getElementById('set-ng')?.value || '').trim(),
+    naming: (document.getElementById('set-naming')?.value || '').trim()
+  };
+}
+
+function updateBrandBadge() {
+  var b = (document.getElementById('set-brand')?.value || '').trim() || 'YourBrand';
+  var el = document.getElementById('header-brand-badge');
+  if (el) el.textContent = b;
+}
+
+function buildBrandSystem() {
+  var c = getBrandConfig();
+  var ngList = c.ng ? c.ng.split(/[,、]/).map(function(s){return s.trim();}).filter(Boolean).map(function(s){return '「'+s+'」';}).join('') : '';
+  var lines = [
+    'あなたは' + c.brand + (c.desc ? '（' + c.desc + '）' : '') + 'のブログ記事ライターです。',
+    '以下の入力情報をもとに、ブログ記事のコンテンツをJSON形式で生成してください。',
+    '',
+    '【絶対ルール】',
+    '- 出力はJSONのみ。説明文・前置き・コードブロック記号は一切不要。',
+    '- 文体は次の指示に従う: ' + c.tone + '。'
+  ];
+  if (ngList) lines.push('- 禁止表現: ' + ngList + '、過度な煽り・誇大表現。');
+  if (c.naming) lines.push('- ' + c.naming);
+  lines = lines.concat([
+    '- 同じ内容の繰り返しを避ける。各セクションに独自の情報を含める。',
+    '- <br> タグは使用禁止。改行が必要な場合は body フィールド内で \\n で段落を分けること。',
+    '- <img> タグを出力する場合は必ず単体で配置すること。<p> や他のタグで囲まないこと。',
+    '',
+    '【出力するJSONの形式】',
+    '{',
+    '  "meta_description": "120〜160文字のSEO用説明文",',
+    '  "title_tag": "SEOタイトル",',
+    '  "eyebrow": "英語大文字カテゴリ(例: PRODUCT GUIDE / HOW TO)",',
+    '  "h1": "記事タイトル",',
+    '  "lead": "導入文(3〜5文)",',
+    '  "tags": ["タグ1","タグ2","タグ3","タグ4"],',
+    '  "sections": [',
+    '    {',
+    '      "h2": "見出しテキスト",',
+    '      "body": "本文テキスト(段落間は\\nで区切る)",',
+    '      "deco_type": "point|numbers|flow|icon_list|steps|table|check_list|product_card|none",',
+    '      "deco_data": {}',
+    '    }',
+    '  ],',
+    '  "product_name": "商品・サービス名(紹介がある場合)",',
+    '  "product_badge": "バッジ(例: 人気No.1 / 新登場)",',
+    '  "product_desc": "商品・サービス説明(1〜2文)",',
+    '  "product_sizes": [{"label":"プランA","price":"¥0,000"},{"label":"プランB · お得","price":"¥0,000"}],',
+    '  "cta_eyebrow": "CTAの上部テキスト(例: Store & Online)",',
+    '  "cta_title": "CTAタイトル",',
+    '  "cta_body": "CTAの本文(1〜2文)",',
+    '  "cta_btn1_text": "ボタン1テキスト",',
+    '  "cta_btn1_url": "ボタン1のURL",',
+    '  "cta_btn2_text": "ボタン2テキスト",',
+    '  "cta_btn2_url": "ボタン2のURL"',
+    '}',
+    '',
+    '【deco_typeとdeco_data】',
+    'point: {"text":"内容"}',
+    'numbers: {"items":[{"value":"120","unit":"g","label":"ラベル"},{"value":"95","unit":"%","label":"ラベル"},{"value":"5","unit":"g","label":"ラベル"}]}',
+    'flow: {"steps":["段階1","段階2","段階3","段階4","段階5"]}  ※最大5ステップ推奨',
+    'icon_list: {"title":"タイトル","items":["項目1","項目2","項目3"]}',
+    'steps: {"items":["手順1","手順2","手順3"]}',
+    'table: {"headers":["比較軸","A","B","推奨度"],"rows":[["項目","値A","値B","★★★"]]}',
+    'check_list: {"title":"Key Points","items":["項目1","項目2","項目3"]}',
+    'product_card: deco_dataは{}。product_name等をトップレベルに書く。',
+    'none: deco_dataは{}',
+    '',
+    '【見出し内容と推奨deco_type】',
+    '概念・定義・解説系 → point',
+    '数字・データ系 → numbers',
+    '仕組み・流れ系 → flow',
+    '効果・メリット系 → icon_list',
+    '手順・順序系 → steps',
+    '比較・違い系 → table',
+    'リスト・まとめ系 → check_list',
+    '商品・サービス紹介系 → product_card'
+  ]);
+  return lines.join('\n');
+}
+
+// CSS: このHTMLから完全移植
+var ARTICLE_CSS = [
+  '*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}',
+  "body{font-family:'Jost','Hiragino Kaku Gothic ProN',sans-serif;color:#1a1a17;background:#fff;line-height:1.8;}",
+  '.ez-hero{background:linear-gradient(140deg,#fdf0e4 0%,#faf8f3 100%);padding:72px 24px 56px;text-align:center;}',
+  '.ez-eyebrow{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c8620a;margin-bottom:18px;font-weight:700;display:block;}',
+  '.ez-h1{font-size:clamp(22px,3.5vw,36px);font-weight:700;line-height:1.5;max-width:720px;margin:0 auto 24px;color:#1a1a17;}',
+  '.ez-lead{font-size:15px;color:#5a5a50;max-width:520px;margin:0 auto 32px;line-height:1.9;}',
+  '.ez-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}',
+  '.ez-tag{background:rgba(200,98,10,0.08);border:1px solid rgba(200,98,10,0.22);border-radius:999px;padding:6px 16px;font-size:12px;color:#c8620a;font-weight:500;}',
+  '.ez-toc{background:#faf8f3;padding:40px 24px;border-bottom:1px solid #ddd8cc;}',
+  '.ez-toc-inner{max-width:860px;margin:0 auto;}',
+  '.ez-toc-title{font-size:11px;font-weight:700;letter-spacing:0.1em;color:#a0998a;text-transform:uppercase;margin-bottom:16px;}',
+  '.ez-toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}',
+  '.ez-toc-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #ddd8cc;border-radius:8px;font-size:13px;color:#1a1a17;}',
+  '.ez-toc-num{width:24px;height:24px;background:#c8620a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}',
+  '.ez-section{max-width:720px;margin:0 auto;padding:48px 24px;border-top:1px solid #ddd8cc;}',
+  '.ez-h2{font-size:13px;font-weight:700;letter-spacing:0.1em;color:#c8620a;text-transform:uppercase;padding-bottom:10px;border-bottom:2px solid #c8620a;display:inline-block;margin-bottom:20px;}',
+  '.ez-body{font-size:14px;color:#5a5a50;line-height:1.85;margin-bottom:16px;}',
+  '.deco-point{background:#faf8f3;border-radius:10px;padding:14px 16px;margin-bottom:20px;}',
+  '.deco-point-label{font-size:11px;font-weight:700;letter-spacing:0.08em;color:#a0998a;text-transform:uppercase;margin-bottom:8px;}',
+  '.deco-point-text{font-size:14px;color:#1a1a17;line-height:1.85;}',
+  '.deco-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;}',
+  '.deco-num-cell{background:#faf8f3;border:1px solid #ddd8cc;border-radius:8px;padding:16px 10px;text-align:center;}',
+  '.deco-num-val{font-size:28px;font-weight:700;color:#c8620a;line-height:1;margin-bottom:4px;}',
+  '.deco-num-unit{font-size:14px;}',
+  '.deco-num-label{font-size:9px;letter-spacing:0.08em;color:#a0998a;text-transform:uppercase;}',
+  '.deco-flow{display:flex;flex-direction:column;gap:0;margin-bottom:20px;}',
+  '.deco-flow-row{display:flex;align-items:stretch;gap:0;}',
+  '.deco-flow-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;}',
+  '.deco-flow-box{width:100%;padding:13px 10px;border-radius:8px;font-size:13px;font-weight:700;text-align:center;line-height:1.4;}',
+  '.deco-flow-box.first{background:#c8620a;color:#fff;}',
+  '.deco-flow-box.rest{background:#f2efe6;border:1px solid #ddd8cc;color:#1a1a17;}',
+  '.deco-flow-h-arrow{display:flex;align-items:center;padding:0 4px;color:#c8620a;font-size:18px;flex-shrink:0;align-self:center;}',
+  '.deco-flow-v-arrow{display:none;color:#c8620a;font-size:18px;text-align:center;padding:4px 0;}',
+  '@media(max-width:580px){.deco-flow-row{flex-direction:column;gap:0;}.deco-flow-h-arrow{display:none;}.deco-flow-v-arrow{display:block;}.deco-flow-box{font-size:13px;padding:11px 12px;}}',
+  '.deco-icon-list{background:#faf8f3;border-radius:10px;padding:14px 16px;margin-bottom:20px;}',
+  '.deco-icon-title{font-size:11px;font-weight:700;letter-spacing:0.08em;color:#a0998a;text-transform:uppercase;margin-bottom:8px;}',
+  '.deco-icon-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #ddd8cc;}',
+  '.deco-icon-item:last-child{border-bottom:none;}',
+  '.deco-icon-circle{width:28px;height:28px;background:#c8620a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}',
+  '.deco-icon-text{font-size:14px;color:#1a1a17;line-height:1.7;}',
+  '.deco-steps{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}',
+  '.deco-step{display:flex;gap:16px;padding:14px 16px;background:#faf8f3;border:1px solid #ddd8cc;border-radius:8px;align-items:flex-start;}',
+  '.deco-step-num{width:24px;height:24px;background:#c8620a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}',
+  '.deco-step-text{font-size:13px;color:#1a1a17;line-height:1.7;}',
+  '.deco-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #ddd8cc;margin-bottom:20px;}',
+  '.deco-table th{background:#c8620a;color:#fff;padding:12px 14px;text-align:left;font-weight:600;}',
+  '.deco-table td{padding:11px 14px;border-bottom:1px solid #ddd8cc;color:#5a5a50;}',
+  '.deco-table tr:last-child td{border-bottom:none;}',
+  '.deco-table tr:nth-child(even) td{background:#faf8f3;}',
+  '.td-acc{color:#c8620a;font-weight:600;}',
+  '.deco-cl{background:#faf8f3;border-radius:10px;padding:14px 16px;margin-bottom:20px;}',
+  '.deco-cl-title{font-size:11px;font-weight:700;letter-spacing:0.08em;color:#a0998a;text-transform:uppercase;margin-bottom:8px;}',
+  '.deco-cl-list{list-style:none;display:flex;flex-direction:column;gap:5px;}',
+  '.deco-cl-item{font-size:13px;color:#1a1a17;padding-left:14px;position:relative;}',
+  '.deco-cl-item::before{content:"\\2713";position:absolute;left:0;color:#c8620a;font-size:10px;top:3px;}',
+  '.ez-product{background:#fff;border:1px solid #ddd8cc;border-radius:12px;padding:18px 16px;margin-bottom:20px;}',
+  '.ez-product-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;background:#faebd7;color:#c8620a;margin-bottom:10px;}',
+  '.ez-product-name{font-size:16px;font-weight:700;color:#1a1a17;margin-bottom:6px;}',
+  '.ez-product-desc{font-size:13px;color:#5a5a50;margin-bottom:14px;line-height:1.7;}',
+  '.ez-product-sizes{display:grid;grid-template-columns:1fr 1fr;gap:8px;}',
+  '.ez-price-cell{background:#faf8f3;border:1px solid #ddd8cc;border-radius:8px;padding:12px;text-align:center;}',
+  '.ez-price-cell.acc{background:#faebd7;border-color:#e4c9a8;}',
+  '.ez-price-label{font-size:11px;color:#a0998a;margin-bottom:2px;}',
+  '.ez-price-label.acc{color:#c8620a;font-weight:600;}',
+  '.ez-price-val{font-size:20px;font-weight:700;color:#1a1a17;}',
+  '.ez-price-val.acc{color:#c8620a;}',
+  '.ez-cta{background:#fff8f0;border:1.5px solid #e8c9a0;border-radius:16px;padding:40px 32px;text-align:center;max-width:720px;margin:48px auto;}',
+  '.ez-cta-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8620a;margin-bottom:12px;display:block;}',
+  '.ez-cta h3{font-size:20px;font-weight:700;color:#1a1a17;margin-bottom:10px;}',
+  '.ez-cta p{font-size:14px;color:#5a5a50;margin-bottom:24px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7;}',
+  '.ez-cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}',
+  '.btn1{display:inline-block;padding:13px 28px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;background:#c8620a;color:#fff;transition:opacity .15s;}',
+  '.btn1:hover{opacity:.85;}',
+  '.btn2{display:inline-block;padding:13px 28px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;background:#fff;color:#c8620a;border:1.5px solid #c8620a;transition:background .15s;}',
+  '.btn2:hover{background:#fdf0e4;}',
+  '.ez-stores{max-width:720px;margin:0 auto;padding:0 24px 48px;}',
+  '.ez-stores-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a0998a;margin-bottom:20px;}',
+  '.ez-store-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}',
+  '@media(max-width:540px){.ez-store-grid{grid-template-columns:1fr;}}',
+  '.ez-store-card{border:1px solid #ddd8cc;border-radius:12px;overflow:hidden;background:#fff;}',
+  '.ez-store-photo{width:100%;height:160px;object-fit:cover;display:block;}',
+  '.ez-store-map{width:100%;height:160px;border:none;display:block;border-top:1px solid #ddd8cc;}',
+  '.ez-store-info{padding:14px 16px;}',
+  '.ez-store-name{font-size:14px;font-weight:700;color:#1a1a17;margin-bottom:8px;}',
+  '.ez-store-row{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#5a5a50;margin-bottom:5px;line-height:1.5;}',
+  '.ez-store-label{font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#a0998a;flex-shrink:0;padding-top:1px;min-width:36px;}',
+  '.ez-store-map-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:12px;font-weight:600;color:#c8620a;text-decoration:none;}',
+  '.ez-store-map-link:hover{text-decoration:underline;}',
+  '.ez-line-banner{display:flex;align-items:center;gap:16px;background:#06C755;border:1px solid #06C755;border-radius:12px;padding:18px 22px;}',
+  '.ez-line-icon{width:44px;height:44px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}',
+  '.ez-line-icon svg{width:26px;height:26px;fill:#06C755;}',
+  '.ez-line-text{flex:1;}',
+  '.ez-line-text p{font-size:13px;color:#fff;margin:0 0 4px;font-weight:600;}',
+  '.ez-line-text span{font-size:12px;color:rgba(255,255,255,0.85);font-weight:400;display:block;}',
+  '.ez-line-coupon{display:inline-block;background:#fff;color:#06C755;font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;margin-top:8px;}',
+  '.ez-line-btn{display:inline-block;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;color:#06C755;text-decoration:none;flex-shrink:0;white-space:nowrap;border:1.5px solid #fff;transition:opacity .15s;}',
+  '.ez-line-btn:hover{opacity:.85;}',
+  '@media(max-width:480px){.ez-line-banner{flex-direction:column;align-items:flex-start;}}',
+].join('\n');
+
+// FIXED FOOTER: テンプレートから完全移植
+function buildFooter() { return ''; }
+
+function e(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function buildDeco(type, data) {
+  if (!data || type === 'none') return '';
+  if (type === 'point') {
+    return '<div class="deco-point"><div class="deco-point-label">Point</div><div class="deco-point-text">' + e(data.text) + '</div></div>';
+  }
+  if (type === 'numbers') {
+    var cells = (data.items || []).map(function(it) {
+      return '<div class="deco-num-cell"><div class="deco-num-val">' + e(it.value) + '<span class="deco-num-unit">' + e(it.unit) + '</span></div><div class="deco-num-label">' + e(it.label) + '</div></div>';
+    }).join('');
+    return '<div class="deco-numbers">' + cells + '</div>';
+  }
+  if (type === 'flow') {
+    var steps = data.steps || [];
+    var inner = steps.map(function(s, i) {
+      var boxClass = i === 0 ? 'first' : 'rest';
+      var vArrow = (i < steps.length - 1) ? '<div class="deco-flow-v-arrow">\u2193</div>' : '';
+      var hArrow = (i < steps.length - 1) ? '<div class="deco-flow-h-arrow">\u2192</div>' : '';
+      return '<div class="deco-flow-step"><div class="deco-flow-box ' + boxClass + '">' + e(s) + '</div>' + vArrow + '</div>' + hArrow;
+    }).join('');
+    return '<div class="deco-flow"><div class="deco-flow-row">' + inner + '</div></div>';
+  }
+  if (type === 'icon_list') {
+    var items = (data.items || []).map(function(it) {
+      return '<div class="deco-icon-item"><div class="deco-icon-circle">\u2713</div><div class="deco-icon-text">' + e(it) + '</div></div>';
+    }).join('');
+    return '<div class="deco-icon-list"><div class="deco-icon-title">' + e(data.title || 'Key Points') + '</div>' + items + '</div>';
+  }
+  if (type === 'steps') {
+    var items = (data.items || []).map(function(it, i) {
+      return '<div class="deco-step"><div class="deco-step-num">' + (i+1) + '</div><div class="deco-step-text">' + e(it) + '</div></div>';
+    }).join('');
+    return '<div class="deco-steps">' + items + '</div>';
+  }
+  if (type === 'table') {
+    var ths = (data.headers || []).map(function(h) { return '<th>' + e(h) + '</th>'; }).join('');
+    var trs = (data.rows || []).map(function(row) {
+      var tds = row.map(function(cell, ci) {
+        return '<td class="' + (ci === row.length - 1 ? 'td-acc' : '') + '">' + e(cell) + '</td>';
+      }).join('');
+      return '<tr>' + tds + '</tr>';
+    }).join('');
+    return '<table class="deco-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table>';
+  }
+  if (type === 'check_list') {
+    var items = (data.items || []).map(function(it) {
+      return '<li class="deco-cl-item">' + e(it) + '</li>';
+    }).join('');
+    return '<div class="deco-cl"><div class="deco-cl-title">' + e(data.title || 'Key Points') + '</div><ul class="deco-cl-list">' + items + '</ul></div>';
+  }
+  return '';
+}
+
+function buildProductCard(d) {
+  if (!d.product_name) return '';
+  var sizes = (d.product_sizes || []).map(function(s, i) {
+    var isAcc = i === (d.product_sizes.length - 1);
+    return '<div class="ez-price-cell' + (isAcc ? ' acc' : '') + '">' +
+      '<div class="ez-price-label' + (isAcc ? ' acc' : '') + '">' + e(s.label) + '</div>' +
+      '<div class="ez-price-val' + (isAcc ? ' acc' : '') + '">' + e(s.price) + '</div>' +
+      '</div>';
+  }).join('');
+  return '<div class="ez-product">' +
+    '<div class="ez-product-badge">' + e(d.product_badge) + '</div>' +
+    '<div class="ez-product-name">' + e(d.product_name) + '</div>' +
+    '<div class="ez-product-desc">' + e(d.product_desc) + '</div>' +
+    '<div class="ez-product-sizes">' + sizes + '</div>' +
+    '</div>';
+}
+
+function buildHTML(d) {
+  var tags = (d.tags || []).map(function(t) { return '<span class="ez-tag">' + e(t) + '</span>'; }).join('');
+  var toc = (d.sections || []).map(function(s, i) {
+    return '<div class="ez-toc-item"><span class="ez-toc-num">' + (i+1) + '</span><span>' + e(s.h2) + '</span></div>';
+  }).join('');
+  var secs = (d.sections || []).map(function(s) {
+    var paras = (s.body || '').replace(/<br\s*\/?>/gi, '\n').split('\n').filter(Boolean).map(function(p) {
+      return '<p class="ez-body">' + e(p) + '</p>';
+    }).join('');
+    var deco = s.deco_type === 'product_card' ? buildProductCard(d) : buildDeco(s.deco_type, s.deco_data);
+    return '<section class="ez-section"><h2 class="ez-h2">' + e(s.h2) + '</h2>' + deco + paras + '</section>';
+  }).join('');
+
+  var cta = '<div class="ez-cta">' +
+    '<span class="ez-cta-eyebrow">' + e(d.cta_eyebrow || 'Store &amp; Online') + '</span>' +
+    '<h3>' + e(d.cta_title) + '</h3>' +
+    '<p>' + e(d.cta_body) + '</p>' +
+    '<div class="ez-cta-btns">' +
+    '<a href="' + e(d.cta_btn1_url || '#') + '" class="btn1">' + e(d.cta_btn1_text) + '</a>' +
+    '<a href="' + e(d.cta_btn2_url || '#') + '" class="btn2">' + e(d.cta_btn2_text) + '</a>' +
+    '</div></div>';
+
+  return '<!DOCTYPE html>\n<html lang="ja">\n<head>\n' +
+    '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+    '<meta name="description" content="' + e(d.meta_description) + '">\n' +
+    '<title>' + e(d.title_tag) + '</title>\n' +
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;700&display=swap" rel="stylesheet">\n' +
+    '<style>' + ARTICLE_CSS + '</style>\n</head>\n<body>\n' +
+    '<header class="ez-hero"><span class="ez-eyebrow">' + e(d.eyebrow) + '</span>' +
+    '<h1 class="ez-h1">' + e(d.h1) + '</h1>' +
+    '<p class="ez-lead">' + e(d.lead) + '</p>' +
+    '<div class="ez-tags">' + tags + '</div></header>\n' +
+    '<div class="ez-toc"><div class="ez-toc-inner"><p class="ez-toc-title">\u76ee\u6b21</p><div class="ez-toc-grid">' + toc + '</div></div></div>\n' +
+    secs + '\n' + cta + '\n' + buildFooter() + '\n</body>\n</html>';
+}
+
+function buildPrompt(prefix) {
+  var theme    = g(prefix + '-theme');
+  var target   = g(prefix + '-target');
+  var product  = g(prefix + '-product');
+  var kw       = g(prefix + '-kw');
+  var headings = g(prefix + '-headings');
+  var cta      = g(prefix + '-cta');
+  var lenEl    = document.getElementById(prefix + '-length');
+  var strEl    = document.getElementById(prefix + '-structure');
+  var length   = lenEl ? lenEl.value : '5500\u30016500\u5b57';
+  var structure = strEl ? strEl.value : '\u6a19\u6e96\u69cb\u6210';
+  var tone     = tones[prefix];
+  var lines = [buildBrandSystem(), '', '\u300a\u5165\u529b\u60c5\u5831\u300b'];
+  lines.push('\u30c6\u30fc\u30de: ' + theme);
+  if (target)   lines.push('\u30bf\u30fc\u30b2\u30c3\u30c8\u8aad\u8005: ' + target);
+  if (kw)       lines.push('SEO\u30ad\u30fc\u30ef\u30fc\u30c9: ' + kw);
+  if (product)  lines.push('\u7d39\u4ecb\u3059\u308b\u5546\u54c1\u30fb\u30b5\u30fc\u30d3\u30b9: ' + product);
+  lines.push('\u6587\u8abf: ' + tone);
+  lines.push('\u8a18\u4e8b\u306e\u9577\u3055: ' + length);
+  lines.push('\u69cb\u6210\u30b9\u30bf\u30a4\u30eb: ' + structure);
+  if (headings) lines.push('\u542b\u3081\u305f\u3044\u5185\u5bb9\u30fb\u898b\u51fa\u3057:\n' + headings);
+  if (cta)      lines.push('CTA\u60c5\u5831: ' + cta);
+  var urls = getUrls(prefix);
+  if (urls.length > 0) {
+    lines.push('\u53c2\u7167URL(\u8a18\u4e8b\u306e\u53c2\u8003\u306b\u3057\u3066\u304f\u3060\u3055\u3044):');
+    urls.forEach(function(u) { lines.push('- ' + u); });
+  }
+  lines.push('');
+  lines.push('\u4e0a\u8a18\u306e\u6307\u5b9a\u30d5\u30a9\u30fc\u30de\u30c3\u30c8\u901a\u308a\u306eJSON\u306e\u307f\u3092\u51fa\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002');
+  return lines.join('\n');
+}
+
+var lastJson = null;
+
+function generate(genre) {
+  var prefixMap = { protein:'p', gym:'g', store:'s', service:'sv' };
+  var prefix = prefixMap[genre];
+  var theme = g(prefix + '-theme');
+  if (!theme) { alert('\u8a18\u4e8b\u306e\u30c6\u30fc\u30de\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044'); return; }
+  var prompt = buildPrompt(prefix);
+  document.getElementById('output-body').textContent = prompt;
+  lastJson = null;
+  document.getElementById('preview-wrap').style.display = 'none';
+  document.getElementById('json-paste-area').style.display = 'block';
+  document.getElementById('json-input').value = '';
+  var out = document.getElementById('output-area');
+  out.classList.add('show');
+  out.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('copy-btn').textContent = '\u30b3\u30d4\u30fc';
+}
+
+function tryBuildPreview() {
+  var text = document.getElementById('json-input').value;
+  var m = text.match(/\{[\s\S]*\}/);
+  if (!m) { alert('JSON\u5f62\u5f0f\u306e\u30c6\u30ad\u30b9\u30c8\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3002\nClaude.ai\u304b\u3089\u306e\u8fd4\u7b54\u3092\u305d\u306e\u307e\u307e\u8cbc\u308a\u4ed8\u3051\u3066\u304f\u3060\u3055\u3044\u3002'); return; }
+  try { lastJson = JSON.parse(m[0]); }
+  catch(err) { alert('JSON\u306e\u89e3\u6790\u306b\u5931\u6557\u3057\u307e\u3057\u305f\u3002\n\u30a8\u30e9\u30fc: ' + err.message); return; }
+  var html = buildHTML(lastJson);
+  document.getElementById('preview-iframe').srcdoc = html;
+  var pw = document.getElementById('preview-wrap');
+  pw.style.display = 'block';
+  pw.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function copyPrompt() { doCopy(document.getElementById('output-body').textContent, 'copy-btn', '\u30b3\u30d4\u30fc'); }
+function copyHTML() {
+  if (!lastJson) { tryBuildPreview(); return; }
+  doCopy(buildHTML(lastJson), 'copy-html-btn', 'HTML\u30b3\u30d4\u30fc');
+}
+
+function doCopy(text, btnId, label) {
+  var btn = document.getElementById(btnId);
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  ta.style.pointerEvents = 'none';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(ex) { ok = false; }
+  document.body.removeChild(ta);
+  if (ok) {
+    btn.textContent = '\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f!';
+    setTimeout(function(){ btn.textContent = label; }, 2500);
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = '\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f!';
+      setTimeout(function(){ btn.textContent = label; }, 2500);
+    }).catch(function(){
+      alert('\u30b3\u30d4\u30fc\u306b\u5931\u6557\u3057\u307e\u3057\u305f\u3002\u624b\u52d5\u3067\u9078\u629e\u3057\u3066\u30b3\u30d4\u30fc\u3057\u3066\u304f\u3060\u3055\u3044\u3002');
+    });
+  } else {
+    alert('\u30b3\u30d4\u30fc\u306b\u5931\u6557\u3057\u307e\u3057\u305f\u3002\u624b\u52d5\u3067\u9078\u629e\u3057\u3066\u30b3\u30d4\u30fc\u3057\u3066\u304f\u3060\u3055\u3044\u3002');
+  }
+}
+</script>
+</body>
+</html>
